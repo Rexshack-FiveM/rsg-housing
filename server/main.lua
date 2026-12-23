@@ -7,6 +7,7 @@ H = {
     cars = {},      -- [plate] = { home, cid }
     storage = {},   -- [stash id] = { home, cid }: belongings of homes that were left
     srcOf = {},     -- [citizenid] = src; cleared on logout because server IDs are reused
+    since = {},     -- [citizenid] = GetGameTimer() at login
     allowed = {},   -- [src][home id] = GetGameTimer() until which an agent lets this player buy from the sign
 }
 local core = H.core
@@ -86,23 +87,30 @@ end
 
 ---------------------------------------------------------------- database
 function H.save(row)
-    MySQL.update([[INSERT INTO rsg_housing_homes (id, tenancy, citizenid, name, kind, price, rent, due, missed, listed) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    MySQL.update([[INSERT INTO rsg_housing_homes (id, tenancy, citizenid, name, kind, price, rent, due, missed, listed, loan, total, debt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON DUPLICATE KEY UPDATE tenancy = VALUES(tenancy), citizenid = VALUES(citizenid), name = VALUES(name), kind = VALUES(kind), price = VALUES(price),
-        rent = VALUES(rent), due = VALUES(due), missed = VALUES(missed), listed = VALUES(listed)]],
-        { row.id, row.tenancy, row.cid, row.name, row.kind, row.price, row.rent, row.due, row.missed, row.listed })
+        rent = VALUES(rent), due = VALUES(due), missed = VALUES(missed), listed = VALUES(listed),
+        loan = VALUES(loan), total = VALUES(total), debt = VALUES(debt)]],
+        { row.id, row.tenancy, row.cid, row.name, row.kind, row.price, row.rent, row.due, row.missed, row.listed, row.loan, row.total, row.debt })
 end
 
 local function load()
     if Config.AutoDatabase then
         local sql = LoadResourceFile(GetCurrentResourceName(), 'sql/rsg-housing.sql') or ''
         for statement in sql:gmatch('[^;]+') do if statement:find('%S') then MySQL.query.await(statement) end end
+        -- tables from before 1.1.0
+        for _, column in ipairs({ 'loan', 'total', 'debt' }) do
+            if tonumber(MySQL.scalar.await("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'rsg_housing_homes' AND COLUMN_NAME = ?", { column })) == 0 then
+                MySQL.query.await(('ALTER TABLE rsg_housing_homes ADD COLUMN %s INT UNSIGNED NOT NULL DEFAULT 0'):format(column))
+            end
+        end
     end
-    for id in pairs(Config.Homes) do H.homes[id] = { id = id, tenancy = 1, cid = '', name = '', kind = '', price = 0, rent = 0, due = 0, missed = 0, listed = 0, keys = {} } end
+    for id in pairs(Config.Homes) do H.homes[id] = { id = id, tenancy = 1, cid = '', name = '', kind = '', price = 0, rent = 0, due = 0, missed = 0, listed = 0, loan = 0, total = 0, debt = 0, keys = {} } end
     for _, r in ipairs(MySQL.query.await('SELECT * FROM rsg_housing_homes') or {}) do
         local row = H.homes[r.id]
         if row then
             row.tenancy, row.cid, row.name, row.kind, row.price, row.rent = r.tenancy, r.citizenid, r.name, r.kind, r.price, r.rent
-            row.due, row.missed, row.listed = r.due, r.missed, r.listed
+            row.due, row.missed, row.listed, row.loan, row.total, row.debt = r.due, r.missed, r.listed, r.loan, r.total, r.debt
         end
     end
     for _, r in ipairs(MySQL.query.await('SELECT * FROM rsg_housing_keys') or {}) do
@@ -159,13 +167,14 @@ local function arrived(src)
     local cid = core:GetCitizenId(src)
     if not cid then return end
     H.srcOf[cid] = src
+    H.since[cid] = GetGameTimer()
     H.sendOpen(src)
     H.sendMine(src)
     payouts(src, cid)
 end
 
 function H.forget(src)
-    for cid, s in pairs(H.srcOf) do if s == src then H.srcOf[cid] = nil end end
+    for cid, s in pairs(H.srcOf) do if s == src then H.srcOf[cid], H.since[cid] = nil, nil end end
     H.allowed[src] = nil
 end
 

@@ -14,13 +14,15 @@ Players buy or rent a home with its own storage, wardrobe and garage, and share 
 
 Every home is private. Two apartments with the same interior never meet each other.
 
+**Mortgage:** pay 20% now and the rest in 10, 20 or 30 weekly payments. The bank looks at your credit score. After three missed payments in a row the bank takes the home; you are warned before that, and your belongings are kept for you.
+
 Rent is taken from the bank every seven days, only while you are online. After three missed payments in a row the home is lost. The things in the storage are never lost: collect them at the estate agency in the Arcadius building.
 
 Stuck in a home? `/leavehome` puts you outside.
 
 ## Install
 1. Requires rsg-core 2.17.0, rsg-inventory, oxmysql and **rsg-ipl** (loads the interiors). Add `ensure rsg-housing` to server.cfg after rsg-ipl, rsg-inventory and rsg-dealership.
-2. Used when they run: rsg-dealership 1.11.0 (garages), rsg-character (wardrobe), rsg-realestate (estate agents), rsg-phone 1.12.0 (Homes app), rsg-target, rsg-economy and rsg-anticheat.
+2. Used when they run: rsg-dealership 1.11.0 (garages), rsg-banking 2.1.0 (credit score for mortgages), rsg-character (wardrobe), rsg-realestate (estate agents), rsg-phone 1.12.0 (Homes app), rsg-target, rsg-economy and rsg-anticheat.
 3. The tables are made on start. To do it by hand, import `sql/rsg-housing.sql` and set `Config.AutoDatabase = false`.
 4. No items.
 
@@ -30,7 +32,7 @@ See DOCS.md for details.
 
 ## Discord log
 Uses the shared webhook system of rsg-core, channel `housing`. Set `set rsg_webhook_housing "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
-Logged: homes bought, rented, sold and left (`Config.LogSales`), missed rent and evictions (`Config.LogRent`) and, off by default, keys (`Config.LogKeys`). Sales from `Config.LogAlert` on ping the role.
+Logged: homes bought, mortgages, rented, sold and left (`Config.LogSales`), missed rent and mortgage payments, evictions and homes taken by the bank (`Config.LogRent`) and, off by default, keys (`Config.LogKeys`). Sales from `Config.LogAlert` on ping the role.
 
 ## Support
 - https://buymeacoffee.com/rexshack

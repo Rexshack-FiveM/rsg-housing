@@ -40,12 +40,12 @@ RegisterNUICallback('typing', function(data, cb)
     if isOpen then SetNuiFocusKeepInput(not (type(data) == 'table' and data.on == true)) end
 end)
 
-local ASKS = { page = {}, garage = {}, enter = { 'id' }, look = { 'id' }, ring = { 'id' }, buy = { 'id', 'price' }, rent = { 'id', 'price' }, agent = { 'id' }, sell = { 'id', 'price' },
+local ASKS = { page = {}, garage = {}, enter = { 'id' }, look = { 'id' }, ring = { 'id' }, buy = { 'id', 'price' }, rent = { 'id', 'price' }, mortgage = { 'id', 'price', 'term' }, settle = { 'id', 'price' }, agent = { 'id' }, sell = { 'id', 'price' },
     list = { 'id', 'price' }, endRent = { 'id' }, payRent = { 'id' }, nearby = {}, giveKey = { 'id', 'target' }, takeKey = { 'id', 'cid' }, belongings = { 'stash' }, takeCar = { 'plate' } }
 for name, fields in pairs(ASKS) do
     RegisterNUICallback(name, function(data, cb)
         if not isOpen or type(data) ~= 'table' then return cb(GENERIC) end
-        local res = Callback.await(name, data[fields[1]], data[fields[2]]) or GENERIC
+        local res = Callback.await(name, data[fields[1]], data[fields[2]], data[fields[3]]) or GENERIC
         cb(res)
         if res.ok and res.close then H.closePage() end
     end)

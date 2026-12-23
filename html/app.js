@@ -1,6 +1,6 @@
 // The housing page. It only shows what the server sends and asks for changes.
 const app = document.getElementById('app')
-const S = { labels: {}, lang: 'en', data: null, view: 'homes', building: null, title: '', filter: 'all', blips: false, inside: false, pos: { x: 0, y: 0 }, people: null, confirm: null, asked: {}, busy: false }
+const S = { labels: {}, lang: 'en', data: null, view: 'homes', building: null, title: '', filter: 'all', blips: false, inside: false, pos: { x: 0, y: 0 }, people: null, confirm: null, plan: null, asked: {}, busy: false }
 
 function h(tag, props, ...kids) {
   const el = document.createElement(tag)
@@ -56,6 +56,7 @@ async function act(name, data) {
   if (S.busy) return
   S.busy = true
   S.confirm = null
+  S.plan = null
   draw()
   const res = await post(name, data)
   if (name !== 'enter' && name !== 'look' && !res.close) {
@@ -80,6 +81,14 @@ const CHIPS = { owned: ['good', 'ui_owned'], rented: ['good', 'ui_rented'], key:
 const chip = (o) => { const [cls, key] = CHIPS[o.access || o.status]; return h('span', { class: ('chip ' + cls).trim() }, t(key)) }
 const prices = (o) => o.price ? h('div', { class: 'price' }, money(o.price), o.rent ? h('small', {}, t('ui_a_week', money(o.rent))) : null) : null
 
+// The terms of a mortgage, opened with the button on a home at the door.
+function planBox(o, d) {
+  if (!d.mortgage.ok) return h('p', { class: 'help plan' }, t('err_credit', d.mortgage.score, d.mortgage.min))
+  return h('div', { class: 'people' }, h('small', {}, t('ui_mortgage_help', money(o.mortgage.deposit), d.mortgage.missed)),
+    list(o.mortgage.terms).map((m, i) => h('div', { class: 'person' }, h('span', {}, t('ui_term', m.weeks, money(m.weekly))),
+      sure(`plan${o.id}-${i}`, 'go', t('ui_choose'), t('ui_buy_sure', money(o.mortgage.deposit)), () => act('mortgage', { id: o.id, price: o.price, term: i + 1 })))))
+}
+
 function homeCard(o, atDoor) {
   const d = S.data
   const acts = []
@@ -90,6 +99,7 @@ function homeCard(o, atDoor) {
       if (d.agents > 0 && !list(d.open).includes(o.id)) acts.push(button('go', t('ui_agent'), () => act('agent', { id: o.id })))
       else {
         acts.push(sure('buy' + o.id, 'go', t('ui_buy'), t('ui_buy_sure', money(o.price)), () => act('buy', { id: o.id, price: o.price })))
+        if (o.mortgage && d.mortgage) acts.push(h('button', { class: 'btn', disabled: S.busy, 'aria-expanded': String(S.plan === o.id), onclick: () => { S.plan = S.plan === o.id ? null : o.id; S.confirm = null; draw() } }, t('ui_mortgage')))
         if (o.rent) acts.push(sure('rent' + o.id, 'go', t('ui_rent'), t('ui_rent_sure', money(o.rent)), () => act('rent', { id: o.id, price: o.rent })))
       }
     }
@@ -97,7 +107,8 @@ function homeCard(o, atDoor) {
   } else if (!atDoor) acts.push(button('', t('ui_waypoint'), () => post('waypoint', { id: o.id })))
   return h('div', { class: 'card' },
     h('div', { class: 'top' }, h('div', { class: 'name' }, o.name, h('small', {}, facts(o), atDoor ? null : ' · ' + far(o))), chip(o), prices(o)),
-    acts.length ? h('div', { class: 'acts' }, acts) : null)
+    acts.length ? h('div', { class: 'acts' }, acts) : null,
+    atDoor && S.plan === o.id && o.mortgage && d.mortgage ? planBox(o, d) : null)
 }
 
 function doorPage(d) {
@@ -122,20 +133,23 @@ async function findPeople(id) {
 
 function mineCard(m, d) {
   const rented = m.kind === 'rented'
+  const owes = m.debt > 0
   const input = h('input', { type: 'text', inputMode: 'numeric', maxLength: 9, placeholder: t('ui_your_price'), 'aria-label': t('ui_your_price'), value: S.asked[m.id] ?? '',
     oninput: () => { S.asked[m.id] = input.value }, onfocus: () => post('typing', { on: true }), onblur: () => post('typing', { on: false }) })
   const keys = list(m.keys)
   return h('div', { class: 'card' },
     h('div', { class: 'top' },
       h('div', { class: 'name' }, m.name, h('small', {}, `${t('class_' + m.class)} · ${t('ui_cars', m.cars, m.garage)}`),
-        rented ? h('small', {}, t('ui_due', money(m.rent), day(m.due))) : null),
-      rented && m.missed > 0 ? h('span', { class: 'chip bad' }, t('ui_missed', m.missed, d.maxMissed)) : null,
+        rented || owes ? h('small', {}, t('ui_due', money(owes ? Math.min(m.rent, m.debt) : m.rent), day(m.due))) : null,
+        owes ? h('small', {}, t('ui_owed', money(m.debt))) : null),
+      (rented || owes) && m.missed > 0 ? h('span', { class: 'chip bad' }, t('ui_missed', m.missed, owes ? d.mortgage?.missed ?? d.maxMissed : d.maxMissed)) : null,
       h('span', { class: 'chip good' }, t(rented ? 'ui_rented' : 'ui_owned'))),
     h('div', { class: 'acts' }, button('', t('ui_waypoint'), () => post('waypoint', { id: m.id })),
       rented ? [button('', t('ui_pay'), () => act('payRent', { id: m.id })), sure('end' + m.id, '', t('ui_end'), t('ui_end_sure'), () => act('endRent', { id: m.id }))]
         : m.listed > 0 ? [h('span', { class: 'chip' }, t('ui_offered', money(m.listed))), button('', t('ui_unlist'), () => act('list', { id: m.id, price: 0 }))]
           : [input, button('', t('ui_list'), () => act('list', { id: m.id, price: Number(String(S.asked[m.id] || '').replace(/\D/g, '')) }))],
-      rented ? null : sure('sell' + m.id, '', t('ui_sell', money(m.sell)), t('ui_sell_sure', money(m.sell)), () => act('sell', { id: m.id, price: m.sell }))),
+      owes ? [button('', t('ui_pay'), () => act('payRent', { id: m.id })), sure('off' + m.id, '', t('ui_payoff', money(m.settle)), t('ui_buy_sure', money(m.settle)), () => act('settle', { id: m.id, price: m.settle }))] : null,
+      rented || !m.sell ? null : sure('sell' + m.id, '', t('ui_sell', money(m.sell)), t('ui_sell_sure', money(m.sell)), () => act('sell', { id: m.id, price: m.sell }))),
     h('div', { class: 'people' }, h('small', {}, t('ui_keys', keys.length, d.maxKeys)),
       keys.map((k) => h('div', { class: 'person' }, h('span', {}, k.name), button('', t('ui_take_key'), () => act('takeKey', { id: m.id, cid: k.cid })))),
       S.people?.id === m.id ? (S.people.rows.length ? S.people.rows.map((p) => h('div', { class: 'person' }, h('span', {}, p.name), button('go', t('ui_give'), () => act('giveKey', { id: m.id, target: p.id })))) : h('small', {}, t('ui_nobody')))
@@ -172,7 +186,7 @@ function draw() {
   app.replaceChildren(
     h('div', { class: 'head' }, h('div', { class: 'logo' }, icon('home')), h('h1', {}, t(S.view === 'garage' ? 'ui_title_garage' : 'ui_title')),
       h('button', { class: 'x', title: close, 'aria-label': close, onclick: () => post('close') }, icon('close'))),
-    h('div', { class: 'tabs' }, tabs.map((v) => h('button', { class: v === S.view ? 'tab on' : 'tab', 'aria-pressed': String(v === S.view), onclick: () => { S.view = v; S.confirm = null; draw(); app.querySelector('.view').scrollTop = 0 } }, names[v]))),
+    h('div', { class: 'tabs' }, tabs.map((v) => h('button', { class: v === S.view ? 'tab on' : 'tab', 'aria-pressed': String(v === S.view), onclick: () => { S.view = v; S.confirm = null; S.plan = null; draw(); app.querySelector('.view').scrollTop = 0 } }, names[v]))),
     h('div', { class: 'view' }, PAGES[S.view](S.data)))
   app.querySelector('.view').scrollTop = scroll
 }
@@ -180,7 +194,7 @@ function draw() {
 window.addEventListener('message', ({ data }) => {
   if (data.action === 'close') app.hidden = true
   if (data.action === 'open') {
-    Object.assign(S, { labels: data.labels, lang: data.lang, data: data.data, view: data.view, building: data.building ?? null, title: data.title || '', blips: data.blips, inside: data.inside, pos: data.pos, people: null, confirm: null, busy: false })
+    Object.assign(S, { labels: data.labels, lang: data.lang, data: data.data, view: data.view, building: data.building ?? null, title: data.title || '', blips: data.blips, inside: data.inside, pos: data.pos, people: null, confirm: null, plan: null, busy: false })
     draw()
     app.querySelector('.view').scrollTop = 0
     app.hidden = false

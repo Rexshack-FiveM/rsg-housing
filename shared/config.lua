@@ -36,6 +36,20 @@ Config.Rent = {
     InactiveDays = 30,        -- a rented home becomes free when the rent is this many days late because the tenant never comes (0 for never)
 }
 
+-- Mortgages, for homes of the agency (not for homes offered by players). The bank pays the home, the player pays a deposit and then
+-- every Config.Rent.Days days, taken from the bank only while they are online.
+Config.Mortgage = {
+    Enabled = true,
+    Deposit = 20,             -- percent of the price, paid at once
+    Terms = { { weeks = 10, rate = 6 }, { weeks = 20, rate = 12 }, { weeks = 30, rate = 18 } }, -- payments and interest in percent
+    MinScore = 450,           -- credit score needed, when rsg-banking runs (0 for everybody)
+    SettleDiscount = 50,      -- percent of the remaining interest that is dropped when it is paid off early
+    RetryHours = 24,          -- after a missed payment
+    MaxMissed = 3,            -- missed payments in a row before the bank takes the home
+    GraceMinutes = 30,        -- the home is never taken in the first minutes after a login, so there is time to pay
+    InactiveDays = 60,        -- the home is also taken when a payment is this many days late because the player never comes (0 for never)
+}
+
 -- With an estate agent on duty (rsg-realestate) buyers go through the agent first. If no agent helps, the sign sells for this many minutes.
 Config.SignMinutes = 15
 

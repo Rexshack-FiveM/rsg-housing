@@ -34,6 +34,15 @@ Everybody in a home is in routing bucket `30000 + home number`. The server moves
 - A rented home whose tenant has not come for `Config.Rent.InactiveDays` days after the rent was due becomes free.
 - A deleted character loses homes, keys and stored belongings.
 
+## Mortgages
+For homes of the agency, at the door or through an estate agent (`Config.Mortgage`). A home offered by a player has to be paid at once.
+- **Start**: the deposit (20% of the price) is paid at once. The rest plus interest is paid in 10, 20 or 30 weekly payments (6, 12 or 18%). The buyer owns the home from the first day.
+- **Credit score**: with rsg-banking running the bank refuses below `MinScore`. A payment on its date raises the score, a missed one lowers it, and losing the home lowers it a lot (`Config.Credit` in rsg-banking). Without rsg-banking everybody gets one.
+- **Payments** are taken from the bank, only while the owner is online. One day ahead, and after a login, the owner is warned when the money is not there. **My homes** has buttons to pay a week ahead and to pay everything off, which drops half of the remaining interest.
+- **Missed**: tried again after `RetryHours`. After the second miss the owner gets a last warning, and the third one in a row costs the home. The home is never taken in the first `GraceMinutes` after a login. A home whose owner has not come for `InactiveDays` days after a payment was due is taken as well.
+- **The bank takes the home**: it is for sale again. The things in the storage are kept at `Config.Office`, parked cars are at the dealership, keys are gone. The home counts for what the agency would have paid for it (`Config.SellBack`); what is left after the debt goes to the owner's bank account, and a debt that is left is dropped.
+- **Selling with a mortgage**: the mortgage is paid off from the price first. To the agency this only works when its price covers the debt; an own price has to be at least 10% above the debt, because an agent's commission comes off too.
+
 ## Estate agents
 When rsg-realestate has an agent on duty, the door page offers **Ask an agent**. If nobody takes the request in time, or the agent does not finish, the player can buy at the door for `Config.SignMinutes` minutes.
 
@@ -52,17 +61,20 @@ Server:
 - `GetPlayerHomes(citizenid)`: `{ id, name, kind }`.
 - `HasAccess(src, id)`, `GetHomeOf(src)` (the home a player is in, or nil).
 - `Show(src, id, minutes)`, `Leave(src)`: in and out of a home that is free or offered.
-- `Deal(src, id, 'buy' | 'rent', price, cut)`: completes a deal at an agreed price. `OpenSign(src, id)`: lets a player buy at the door although an agent is on duty. Both are for rsg-realestate; the caller checks the price and that the buyer agreed.
+- `Quote(citizenid, price)`: the deposit and terms of a mortgage, or nil when the bank refuses. `GetMortgages(citizenid)`: the running mortgages.
+- `Deal(src, id, 'buy' | 'rent' | 'mortgage', price, cut, term)`: completes a deal at an agreed price; `term` is the number of a term in `Quote`. `OpenSign(src, id)`: lets a player buy at the door although an agent is on duty. Both are for rsg-realestate; the caller checks the price and that the buyer agreed.
 
 Client: `Open('homes' | 'mine')`, `GetHome()`.
 
 Server event: `rsg-housing:server:left (src, home)`.
 
 ## Tables
+1.1.0 adds the columns `loan`, `total` and `debt` to `rsg_housing_homes`; an existing table gets them on start.
+
 `rsg_housing_homes`, `rsg_housing_keys`, `rsg_housing_cars`, `rsg_housing_storage` (belongings of homes that were left), `rsg_housing_payouts` (money for sellers who were offline). The items are in `rsg_stashes` of rsg-inventory, as `home:<number>:<tenancy>`.
 
 ## Money reasons
-`shop:housing`, `service:rent`, `sale:housing`, `transfer:housing`.
+`shop:housing`, `shop:housing_mortgage` (deposit and payments), `service:rent`, `sale:housing`, `transfer:housing`.
 
 ## Security
 The server checks the distance to the door or garage, the owner, keys, prices and money, and that the player is alive, on foot and not in cuffs. The storage cannot be opened by asking rsg-inventory directly. Storages have to be opened next to their marker.
