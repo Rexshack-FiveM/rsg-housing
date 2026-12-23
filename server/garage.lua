@@ -1,5 +1,5 @@
 -- Garages. The cars themselves belong to rsg-dealership: a parked car is saved there and only its place is kept here.
-local core, fail = H.core, H.fail
+local fail = H.fail
 local busy = {}
 
 local function dealership() return GetResourceState('rsg-dealership') == 'started' end

@@ -138,7 +138,7 @@ local function board(b, show)
     end
 end
 
-local near, nearGap, nearGarage, garageGap = nil, 1e9, nil, 1e9
+local near, nearGarage = nil, nil -- the building with its door, or its garage, close by
 CreateThread(function()
     TriggerServerEvent('rsg-housing:server:hello')
     local tries = 0
@@ -154,7 +154,7 @@ CreateThread(function()
             if away < gGap then g, gGap = b, away end
             if Config.Signs then board(b, not H.inside and (H.free[b] or 0) > 0 and gap < 90.0) end
         end
-        near, nearGap, nearGarage, garageGap = d, dGap, g, gGap
+        near, nearGarage = d, g
         if H.inside or H.moving then near, nearGarage = nil, nil end
         Wait(700)
     end
