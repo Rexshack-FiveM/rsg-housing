@@ -526,6 +526,26 @@ exports('GetHomes', function()
     table.sort(list, function(a, b) return a.id < b.id end)
     return list
 end)
+-- For staff (rsg-admin): every home that has an owner or a tenant.
+exports('GetTaken', function()
+    local list = {}
+    for id, row in pairs(H.homes) do
+        if row.cid ~= '' then list[#list + 1] = { key = id, label = H.label(id), owner = row.cid, name = row.name, kind = row.kind, price = row.price, debt = row.debt } end
+    end
+    return list
+end)
+-- For staff: takes a home back without paying anything. owner: who has it according to the caller, so a new owner never loses it by mistake.
+-- What is in the storage is kept for the old owner at the agency. The caller tells the player.
+exports('TakeBack', function(id, owner)
+    local row = H.homes[id]
+    if not H.ready or not row or row.cid == '' or row.cid ~= owner then return false end
+    local name = row.name
+    vacate(id)
+    H.sendOpen()
+    H.log(Config.LogRent, 'released', { title = 'Home taken back by staff', level = 'admin', fields = {
+        { name = 'Home', value = H.label(id) }, { name = 'Owner', value = ('%s (%s)'):format(name, owner) } } })
+    return true
+end)
 -- Completes a deal an agent made. The caller has checked the price and that the buyer agreed. Returns ok, error key, price, by an owner.
 -- With kind 'mortgage', term is the number of the term in Quote.
 exports('Deal', function(src, id, kind, price, cut, term)

@@ -85,6 +85,9 @@ Door, garage and board positions, the wardrobe and storage points, and that ever
 ## Discord log
 Channel `housing`: `set rsg_webhook_housing "..."`. Switches: `Config.LogSales`, `Config.LogRent`, `Config.LogKeys`, `Config.LogAlert`.
 
+## 1.1.3
+Server exports for rsg-admin: `GetTaken()` lists what has an owner, `TakeBack(key, owner)` takes it back without paying anything (only when `owner` still has it).
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store
