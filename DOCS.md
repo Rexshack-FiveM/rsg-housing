@@ -53,7 +53,7 @@ A parked car is saved and removed by rsg-dealership; this resource only remember
 | Command | What it does |
 |---|---|
 | `/homes` | All homes and your own homes |
-| `/leavehome` | Puts you outside |
+| `/leavehome` | Puts you outside. Not in handcuffs: an officer on duty who leaves takes players in cuffs within 5 metres along |
 
 ## Exports
 Server:

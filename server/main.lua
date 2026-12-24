@@ -13,7 +13,6 @@ H = {
 local core = H.core
 
 function H.fail(err, ...) return { ok = false, err = err, args = select('#', ...) > 0 and { ... } or nil } end
-local fail = H.fail
 
 function H.notify(src, key, kind, ...)
     if src then core:Notify(src, { description = L(key, ...), type = kind or 'info', icon = 'home' }) end
@@ -43,16 +42,22 @@ function H.posOf(src)
     if ped and ped ~= 0 then return GetEntityCoords(ped) end
 end
 
+-- Asks rsg-police, when it runs.
+local function police(src, name)
+    if GetResourceState('rsg-police') ~= 'started' then return false end
+    local ok, yes = pcall(function() return exports['rsg-police'][name](nil, src) end)
+    return ok and yes and true or false
+end
+function H.held(src) return police(src, 'IsCuffed') or police(src, 'IsJailed') end
+function H.officer(src) return police(src, 'IsOnDuty') end
+
 -- The player's citizen id when they can do something now, or nil and an error key.
 function H.who(src)
     if not H.ready then return nil, 'err_generic' end
     local cid = core:GetCitizenId(src)
     if not cid then return nil, 'err_generic' end
     if core:IsDead(src) ~= false then return nil, 'err_dead' end
-    if GetResourceState('rsg-police') == 'started' then
-        local ok, held = pcall(function() return exports['rsg-police']:IsCuffed(src) or exports['rsg-police']:IsJailed(src) end)
-        if ok and held then return nil, 'err_generic' end
-    end
+    if H.held(src) then return nil, 'err_generic' end
     return cid
 end
 

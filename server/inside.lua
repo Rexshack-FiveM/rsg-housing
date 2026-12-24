@@ -115,7 +115,15 @@ Callback.register('look', function(src, id)
 end)
 
 Callback.register('leave', function(src)
-    if core:IsDead(src) ~= false then return fail('err_dead') end
+    local at, cid, err = inside[src], H.who(src) -- not in handcuffs
+    if not cid then return fail(err) end
+    if at and H.officer(src) then -- whoever is cuffed and next to the officer comes along
+        local pos = H.posOf(src)
+        for other, o in pairs(inside) do
+            local p = other ~= src and o.home == at.home and H.held(other) and H.posOf(other)
+            if p and pos and #(p - pos) < 5.0 then H.leave(other) end
+        end
+    end
     return H.leave(src) and { ok = true } or fail('err_generic')
 end)
 
