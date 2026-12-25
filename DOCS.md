@@ -88,6 +88,9 @@ Channel `housing`: `set rsg_webhook_housing "..."`. Switches: `Config.LogSales`,
 ## 1.1.3
 Server exports for rsg-admin: `GetTaken()` lists what has an owner, `TakeBack(key, owner)` takes it back without paying anything (only when `owner` still has it).
 
+## 1.1.4: economy
+The mortgage of a seller that is paid off by a sale to another player, and what is left for an owner who was away when the home was repossessed, are now reported to rsg-economy (`shop:housing_mortgage`, `sale:housing`).
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store

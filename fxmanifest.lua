@@ -2,7 +2,7 @@ fx_version 'cerulean'
 game 'gta5'
 name 'rsg-housing'
 author 'RexShack'
-version '1.1.3'
+version '1.1.4'
 repository 'https://github.com/Rexshack-FiveM/rsg-housing'
 description 'RSG housing for FiveM for GTA V Enhanced: buy or rent apartments and houses that use the interiors of the game, with storage, wardrobe, garage and keys'
 shared_scripts { '@rsg-core/shared/locale.lua', '@rsg-core/shared/callback.lua', 'shared/config.lua', 'shared/homes.lua' }

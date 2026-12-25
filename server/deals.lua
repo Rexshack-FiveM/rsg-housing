@@ -73,6 +73,11 @@ local function moveIn(src, cid, id, kind, price, rent, mortgage)
     H.settle(src, id)
 end
 
+-- Money that reaches or leaves a player in a way rsg-core does not see, for the ledger of rsg-economy. amount: negative when it is gone.
+local function ledger(cid, amount, reason)
+    TriggerEvent('rsg-core:server:offlineMoneyChanged', cid, 'bank', amount, reason, GetCurrentResourceName())
+end
+
 -- kind: 'buy', 'rent' or 'mortgage'. price: the agreed price (nil for the normal price). cut: the agent's part of a sale by its owner.
 -- term: which of Config.Mortgage.Terms; the caller has checked the credit score.
 -- Nothing in here waits, so two buyers can never both get the same home.
@@ -113,7 +118,10 @@ local function deal(src, id, kind, price, cut, term)
     if not take(src, price, seller and 'transfer:housing' or 'shop:housing') then return fail('err_funds', price) end
     if seller then
         local sum, to = price - math.floor(cut or 0) - debt, H.srcOf[seller]
-        if debt > 0 then Economy.Collect(debt, 'shop:housing_mortgage') end
+        if debt > 0 then
+            ledger(seller, -debt, 'shop:housing_mortgage') -- the buyer paid with a transfer; this part goes to the bank
+            Economy.Collect(debt, 'shop:housing_mortgage')
+        end
         if to and core:GetCitizenId(to) == seller and core:AddMoney(to, 'bank', sum, 'transfer:housing') then
             H.notify(to, 'home_sold', 'success', H.label(id), sum)
         else
@@ -411,7 +419,10 @@ local function repossess(row, src, why)
     H.notify(src, 'repossessed', 'error', H.label(id))
     if rest > 0 then
         if src and core:GetCitizenId(src) == cid and core:AddMoney(src, 'bank', rest, 'sale:housing') then H.notify(src, 'repossessed_rest', 'info', rest)
-        else MySQL.insert('INSERT INTO rsg_housing_payouts (citizenid, home, amount) VALUES (?, ?, ?)', { cid, id, rest }) end
+        else
+            ledger(cid, rest, 'sale:housing') -- paid out later as a transfer
+            MySQL.insert('INSERT INTO rsg_housing_payouts (citizenid, home, amount) VALUES (?, ?, ?)', { cid, id, rest })
+        end
     end
     H.log(Config.LogRent, 'repossessed', { src = src, title = 'Home taken by the bank', level = 'warn', fields = {
         { name = 'Home', value = H.label(id) }, { name = 'Owner', value = ('%s (%s)'):format(name, cid) }, { name = 'Reason', value = why },
