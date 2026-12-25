@@ -47,7 +47,7 @@ For homes of the agency, at the door or through an estate agent (`Config.Mortgag
 When rsg-realestate has an agent on duty, the door page offers **Ask an agent**. If nobody takes the request in time, or the agent does not finish, the player can buy at the door for `Config.SignMinutes` minutes.
 
 ## Garages
-A parked car is saved and removed by rsg-dealership; this resource only remembers where it is. Only cars bought at the dealership can be parked, by their owner, who needs a home or a key in that building.
+A parked car is saved and removed by rsg-dealership; this resource only remembers where it is. It can only be taken out at the same building. Only cars bought at the dealership can be parked, by their owner, who needs a home or a key in that building.
 
 ## Commands
 | Command | What it does |
@@ -90,6 +90,9 @@ Server exports for rsg-admin: `GetTaken()` lists what has an owner, `TakeBack(ke
 
 ## 1.1.4: economy
 The mortgage of a seller that is paid off by a sale to another player, and what is left for an owner who was away when the home was repossessed, are now reported to rsg-economy (`shop:housing_mortgage`, `sale:housing`).
+
+## 1.2.0: separate garages
+A car parked at a home can no longer be collected at the dealership, only at that home. When the home or the key is gone, its cars go to the dealership. The phone shows the home a car is at (export `GetPlace`). Needs rsg-dealership 1.12.0: update both together.
 
 ## Support
 - https://buymeacoffee.com/rexshack

@@ -79,7 +79,7 @@
   "ui_door_agent": "Há um corretor em serviço que pode mostrar a casa e combinar um preço. Se ninguém ajudar, você mesmo pode comprar aqui.",
   "ui_homes_help": "Cada casa é privada: só você e quem tem chave podem entrar. Você pode ter %s casas.",
   "ui_mine_help": "A imobiliária recompra uma casa por %s%% do preço. Você também pode pedir o seu preço, entre %s%% e %s%% do preço de hoje.",
-  "ui_garage_help": "Leve o seu carro até o marcador para guardá-lo. Todo carro guardado também pode ser retirado na concessionária.",
+  "ui_garage_help": "Leve o seu carro até o marcador para guardá-lo. Um carro guardado aqui só pode ser retirado aqui.",
   "ui_garage": "%s carros",
   "ui_storage": "%s kg de depósito",
   "ui_owned": "Sua",
@@ -142,5 +142,6 @@
   "ui_term": "%s semanas, %s por semana",
   "ui_choose": "Escolher",
   "ui_owed": "Financiamento: faltam %s. É quitado primeiro na venda.",
-  "ui_payoff": "Quitar por %s"
+  "ui_payoff": "Quitar por %s",
+  "parked_dealer": "Você perdeu esta casa enquanto guardava o carro. Ele está na concessionária."
 }

@@ -22,7 +22,7 @@ Stuck in a home? `/leavehome` puts you outside.
 
 ## Install
 1. Requires rsg-core 2.17.0, rsg-inventory, oxmysql and **rsg-ipl** (loads the interiors). Add `ensure rsg-housing` to server.cfg after rsg-ipl, rsg-inventory and rsg-dealership.
-2. Used when they run: rsg-dealership 1.11.0 (garages), rsg-banking 2.1.0 (credit score for mortgages), rsg-character (wardrobe), rsg-realestate (estate agents), rsg-phone 1.12.0 (Homes app), rsg-target, rsg-economy and rsg-anticheat.
+2. Used when they run: rsg-dealership 1.12.0 (garages; required for them), rsg-banking 2.1.0 (credit score for mortgages), rsg-character (wardrobe), rsg-realestate (estate agents), rsg-phone 1.12.0 (Homes app), rsg-target, rsg-economy and rsg-anticheat.
 3. The tables are made on start. To do it by hand, import `sql/rsg-housing.sql` and set `Config.AutoDatabase = false`.
 4. No items.
 
@@ -33,6 +33,9 @@ See DOCS.md for details.
 ## Discord log
 Uses the shared webhook system of rsg-core, channel `housing`. Set `set rsg_webhook_housing "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
 Logged: homes bought, mortgages, rented, sold and left (`Config.LogSales`), missed rent and mortgage payments, evictions and homes taken by the bank (`Config.LogRent`) and, off by default, keys (`Config.LogKeys`). Sales from `Config.LogAlert` on ping the role.
+
+## 1.2.0: separate garages
+A car parked at a home can no longer be collected at the dealership, only at that home. When the home or the key is gone, its cars go to the dealership. The phone shows the home a car is at (export `GetPlace`). Needs rsg-dealership 1.12.0: update both together.
 
 ## Support
 - https://buymeacoffee.com/rexshack

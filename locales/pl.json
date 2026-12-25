@@ -79,7 +79,7 @@
   "ui_door_agent": "Agent jest na służbie, może cię oprowadzić i uzgodnić cenę. Jeśli nikt nie pomoże, kupisz tutaj samodzielnie.",
   "ui_homes_help": "Każde mieszkanie jest prywatne: wchodzisz tylko ty i osoby z kluczem. Limit mieszkań: %s.",
   "ui_mine_help": "Biuro odkupuje mieszkanie za %s%% ceny. Możesz też podać własną cenę, od %s%% do %s%% dzisiejszej ceny.",
-  "ui_garage_help": "Wjedź własnym samochodem na znacznik, aby go zaparkować. Zaparkowany samochód odbierzesz też w salonie.",
+  "ui_garage_help": "Podjedź własnym autem do znacznika, aby je zaparkować. Auto zaparkowane tutaj można wyjąć tylko tutaj.",
   "ui_garage": "Samochody: %s",
   "ui_storage": "Schowek %s kg",
   "ui_owned": "Twoje",
@@ -142,5 +142,6 @@
   "ui_term": "Tygodnie: %s, %s tygodniowo",
   "ui_choose": "Wybierz",
   "ui_owed": "Kredyt: pozostało %s. Przy sprzedaży jest spłacany najpierw.",
-  "ui_payoff": "Spłać całość za %s"
+  "ui_payoff": "Spłać całość za %s",
+  "parked_dealer": "W trakcie parkowania straciłeś dostęp do tego domu. Auto jest w salonie."
 }

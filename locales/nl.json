@@ -79,7 +79,7 @@
   "ui_door_agent": "Er is een makelaar in dienst die je kan rondleiden en een prijs kan afspreken. Helpt niemand, dan kun je hier zelf kopen.",
   "ui_homes_help": "Elke woning is privé: alleen jij en mensen met een sleutel kunnen naar binnen. Je kunt %s woningen hebben.",
   "ui_mine_help": "Het kantoor koopt een woning terug voor %s%% van de prijs. Je kunt ook zelf een prijs vragen, tussen %s%% en %s%% van de prijs van vandaag.",
-  "ui_garage_help": "Rijd je eigen auto naar de markering om te parkeren. Elke geparkeerde auto kun je ook bij de dealer ophalen.",
+  "ui_garage_help": "Rijd je eigen auto naar de markering om hem te parkeren. Een auto die hier staat, kan er alleen hier uit.",
   "ui_garage": "%s auto's",
   "ui_storage": "%s kg opslag",
   "ui_owned": "Van jou",
@@ -142,5 +142,6 @@
   "ui_term": "%s weken, %s per week",
   "ui_choose": "Kiezen",
   "ui_owed": "Hypotheek: nog %s open. Bij verkoop wordt die eerst afbetaald.",
-  "ui_payoff": "Aflossen voor %s"
+  "ui_payoff": "Aflossen voor %s",
+  "parked_dealer": "Je raakte deze woning kwijt tijdens het parkeren. Je auto staat bij de dealer."
 }

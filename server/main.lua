@@ -204,4 +204,5 @@ MySQL.ready(function()
     if not ok then return print(('^1[rsg-housing] could not load the homes: %s^0'):format(err)) end
     H.ready = true
     for _, id in ipairs(GetPlayers()) do arrived(tonumber(id)) end
+    H.checkCars()
 end)

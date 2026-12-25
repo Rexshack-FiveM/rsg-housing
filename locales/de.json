@@ -79,7 +79,7 @@
   "ui_door_agent": "Ein Immobilienmakler ist im Dienst, führt dich herum und vereinbart einen Preis. Hilft niemand, kannst du hier selbst kaufen.",
   "ui_homes_help": "Jede Wohnung ist privat: Nur du und Leute mit Schlüssel kommen hinein. Du kannst %s Wohnungen haben.",
   "ui_mine_help": "Das Maklerbüro kauft eine Wohnung für %s%% ihres Preises zurück. Du kannst auch selbst einen Preis verlangen, zwischen %s%% und %s%% des heutigen Preises.",
-  "ui_garage_help": "Fahr mit deinem eigenen Auto auf die Markierung, um es zu parken. Jedes geparkte Auto kannst du auch beim Autohaus abholen.",
+  "ui_garage_help": "Fahr mit deinem eigenen Auto auf die Markierung, um es zu parken. Ein hier geparktes Auto kannst du nur hier abholen.",
   "ui_garage": "%s Autos",
   "ui_storage": "%s kg Lager",
   "ui_owned": "Gehört dir",
@@ -142,5 +142,6 @@
   "ui_term": "%s Wochen, %s pro Woche",
   "ui_choose": "Auswählen",
   "ui_owed": "Hypothek: noch %s offen. Beim Verkauf wird sie zuerst abbezahlt.",
-  "ui_payoff": "Für %s ablösen"
+  "ui_payoff": "Für %s ablösen",
+  "parked_dealer": "Du hast diese Wohnung beim Parken verloren. Dein Auto steht im Autohaus."
 }

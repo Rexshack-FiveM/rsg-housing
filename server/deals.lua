@@ -51,8 +51,7 @@ local function vacate(id)
     reminded[id] = nil
     H.save(row)
     MySQL.update('DELETE FROM rsg_housing_keys WHERE home = ?', { id })
-    for plate, car in pairs(H.cars) do if car.home == id then H.cars[plate] = nil end end -- the dealership hands these out again
-    MySQL.update('DELETE FROM rsg_housing_cars WHERE home = ?', { id })
+    H.dropCars(id) -- the dealership hands these out again
     H.clearOut(id)
     H.storage[stash] = { home = id, cid = cid }
     MySQL.update('INSERT IGNORE INTO rsg_housing_storage (stash, home, citizenid, created) VALUES (?, ?, ?, ?)', { stash, id, cid, os.time() })

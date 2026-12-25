@@ -79,7 +79,7 @@
   "ui_door_agent": "An estate agent is on duty and can show you round and agree a price. If nobody helps, you can buy here yourself.",
   "ui_homes_help": "Every home is private: only you and people with a key can come in. You can have %s homes.",
   "ui_mine_help": "The agency buys a home back for %s%% of its price. You can also ask for your own price, between %s%% and %s%% of today's price.",
-  "ui_garage_help": "Drive your own car to the marker to park it. Every parked car can also be collected at the dealership.",
+  "ui_garage_help": "Drive your own car to the marker to park it. A car parked here can only be taken out here.",
   "ui_garage": "%s cars",
   "ui_storage": "%s kg storage",
   "ui_owned": "Yours",
@@ -142,5 +142,6 @@
   "ui_term": "%s weeks, %s a week",
   "ui_choose": "Choose",
   "ui_owed": "Mortgage: %s still owed. It is paid off first when you sell.",
-  "ui_payoff": "Pay off for %s"
+  "ui_payoff": "Pay off for %s",
+  "parked_dealer": "You lost this home while parking. Your car is at the dealership."
 }

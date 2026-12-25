@@ -79,7 +79,7 @@
   "ui_door_agent": "Un agent est en service : il peut te faire visiter et convenir d'un prix. Si personne n'aide, tu peux acheter ici toi-même.",
   "ui_homes_help": "Chaque logement est privé : seuls toi et ceux qui ont une clé peuvent entrer. Tu peux avoir %s logements.",
   "ui_mine_help": "L'agence rachète un logement à %s%% de son prix. Tu peux aussi demander ton propre prix, entre %s%% et %s%% du prix du jour.",
-  "ui_garage_help": "Conduis ta propre voiture sur le repère pour la garer. Tu peux aussi récupérer chaque voiture garée chez le concessionnaire.",
+  "ui_garage_help": "Conduis ta voiture jusqu'au repère pour la garer. Une voiture garée ici ne peut sortir que d'ici.",
   "ui_garage": "%s voitures",
   "ui_storage": "%s kg de rangement",
   "ui_owned": "À toi",
@@ -142,5 +142,6 @@
   "ui_term": "%s semaines, %s par semaine",
   "ui_choose": "Choisir",
   "ui_owed": "Prêt : reste %s. Il est remboursé d'abord à la vente.",
-  "ui_payoff": "Solder pour %s"
+  "ui_payoff": "Solder pour %s",
+  "parked_dealer": "Tu as perdu ce logement en te garant. Ta voiture est chez le concessionnaire."
 }

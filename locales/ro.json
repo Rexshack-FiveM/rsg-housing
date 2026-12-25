@@ -79,7 +79,7 @@
   "ui_door_agent": "Un agent este la lucru, te poate conduce prin locuință și poate stabili un preț. Dacă nu ajută nimeni, poți cumpăra singur aici.",
   "ui_homes_help": "Fiecare locuință este privată: intri doar tu și cei care au cheie. Poți avea %s locuințe.",
   "ui_mine_help": "Agenția răscumpără o locuință cu %s%% din preț. Poți cere și propriul preț, între %s%% și %s%% din prețul de azi.",
-  "ui_garage_help": "Condu propria mașină pe marcaj ca să o parchezi. Orice mașină parcată poate fi ridicată și de la dealer.",
+  "ui_garage_help": "Condu propria mașină pe marcaj ca să o parchezi. O mașină parcată aici poate fi scoasă doar de aici.",
   "ui_garage": "%s mașini",
   "ui_storage": "Depozit de %s kg",
   "ui_owned": "A ta",
@@ -142,5 +142,6 @@
   "ui_term": "%s săptămâni, %s pe săptămână",
   "ui_choose": "Alege",
   "ui_owed": "Ipotecă: rest %s. Se achită prima la vânzare.",
-  "ui_payoff": "Achită tot cu %s"
+  "ui_payoff": "Achită tot cu %s",
+  "parked_dealer": "Ai pierdut această locuință în timp ce parcai. Mașina este la dealer."
 }

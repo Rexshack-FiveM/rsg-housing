@@ -79,7 +79,7 @@
   "ui_door_agent": "Hay un agente de servicio que puede enseñarte la vivienda y acordar un precio. Si nadie ayuda, puedes comprar aquí directamente.",
   "ui_homes_help": "Cada vivienda es privada: solo entráis tú y quien tenga llave. Puedes tener %s viviendas.",
   "ui_mine_help": "La inmobiliaria recompra una vivienda por el %s%% de su precio. También puedes pedir tu propio precio, entre el %s%% y el %s%% del precio de hoy.",
-  "ui_garage_help": "Lleva tu propio coche a la marca para aparcarlo. También puedes recoger cualquier coche aparcado en el concesionario.",
+  "ui_garage_help": "Lleva tu propio coche a la marca para aparcarlo. Un coche aparcado aquí solo se puede sacar aquí.",
   "ui_garage": "%s coches",
   "ui_storage": "%s kg de almacén",
   "ui_owned": "Tuya",
@@ -142,5 +142,6 @@
   "ui_term": "%s semanas, %s a la semana",
   "ui_choose": "Elegir",
   "ui_owed": "Hipoteca: faltan %s. Se paga primero al vender.",
-  "ui_payoff": "Liquidar por %s"
+  "ui_payoff": "Liquidar por %s",
+  "parked_dealer": "Has perdido esta casa mientras aparcabas. Tu coche está en el concesionario."
 }
