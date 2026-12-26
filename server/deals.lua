@@ -47,7 +47,7 @@ local function vacate(id)
     local cid, stash, keys = row.cid, H.stash(id), row.keys
     row.tenancy, row.cid, row.name, row.kind, row.price, row.rent = row.tenancy + 1, '', '', '', 0, 0
     row.due, row.missed, row.listed, row.keys = 0, 0, 0, {}
-    row.loan, row.total, row.debt = 0, 0, 0
+    row.loan, row.total, row.debt, row.look = 0, 0, 0, nil
     reminded[id] = nil
     H.save(row)
     MySQL.update('DELETE FROM rsg_housing_keys WHERE home = ?', { id })
@@ -195,7 +195,7 @@ end
 
 local function page(src, cid, score)
     local out = { ok = true, homes = {}, mine = {}, storage = {}, agents = agents(src), open = {}, maxHomes = Config.MaxHomes, maxKeys = Config.MaxKeys,
-        sellBack = Config.SellBack, range = Config.ListRange, now = os.time(), maxMissed = Config.Rent.MaxMissed,
+        looks = Config.Mansion.Looks, sellBack = Config.SellBack, range = Config.ListRange, now = os.time(), maxMissed = Config.Rent.MaxMissed,
         mortgage = M.Enabled and { missed = M.MaxMissed, min = M.MinScore, score = score, ok = trusted(score) } or nil }
     for id, till in pairs(H.allowed[src] or {}) do if GetGameTimer() < till then out.open[#out.open + 1] = id end end
     for id, row in pairs(H.homes) do
@@ -211,7 +211,7 @@ local function page(src, cid, score)
             local sell = row.kind == 'owned' and sellValue(row) - settle or 0
             out.mine[#out.mine + 1] = { id = id, name = h.name, class = h.class, kind = row.kind, rent = row.rent, due = row.due, missed = row.missed, listed = row.listed,
                 keys = keys, cars = cars, garage = h.garage, x = h.x, y = h.y, value = today,
-                debt = row.debt, settle = settle, sell = sell > 0 and sell or nil }
+                debt = row.debt, settle = settle, sell = sell > 0 and sell or nil, look = H.lookOf(id) }
         end
     end
     local office = H.posOf(src)

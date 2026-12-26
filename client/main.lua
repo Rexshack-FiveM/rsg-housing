@@ -129,6 +129,7 @@ local function board(b, show)
         if not HasModelLoaded(model) then return end
         ent = CreateObjectNoOffset(model, s.x, s.y, s.z, false, false, false)
         SetEntityHeading(ent, s.w)
+        if building.floor then PlaceObjectOnGroundProperly(ent) end
         FreezeEntityPosition(ent, true)
         SetModelAsNoLongerNeeded(model)
         boards[b] = ent

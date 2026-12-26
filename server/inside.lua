@@ -4,6 +4,7 @@ local BUCKET = 30000
 local inside = {} -- [src] = { home, at, till }: till is set for visitors who only look round
 local rings = {}  -- [home id] = { src, at }: somebody at the door
 H.inside = inside
+function H.world(id) return BUCKET + id end
 
 local function grace(src)
     if GetResourceState('rsg-anticheat') == 'started' then exports['rsg-anticheat']:Grace(src, 15) end
@@ -16,7 +17,7 @@ function H.enter(src, id, access, minutes)
     inside[src] = { home = id, at = GetGameTimer(), till = minutes and GetGameTimer() + minutes * 60000 or nil }
     grace(src)
     SetPlayerRoutingBucket(src, BUCKET + id)
-    TriggerClientEvent('rsg-housing:client:enter', src, id, access or false, minutes)
+    TriggerClientEvent('rsg-housing:client:enter', src, id, access or false, minutes, H.lookOf(id))
     return true
 end
 
@@ -81,9 +82,10 @@ CreateThread(function()
         Wait(3000)
         local now = GetGameTimer()
         for src, at in pairs(inside) do
-            local pos, d = H.posOf(src), Config.Interiors[Config.Homes[at.home].interior].door
+            local i = Config.Interiors[Config.Homes[at.home].interior]
+            local pos, d = H.posOf(src), i.mansion and i.mansion.house or i.door
             if GetPlayerRoutingBucket(src) ~= BUCKET + at.home then clear(src)
-            elseif pos and now - at.at > 20000 and #(pos - vector3(d.x, d.y, d.z)) > 60.0 then clear(src)
+            elseif pos and now - at.at > 20000 and #(pos - vector3(d.x, d.y, d.z)) > (i.mansion and Config.Mansion.Radius or 60.0) then clear(src)
             elseif at.till and now > at.till and core:IsDead(src) == false then
                 H.notify(src, 'look_over', 'info')
                 H.leave(src)

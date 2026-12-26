@@ -92,11 +92,11 @@ end
 
 ---------------------------------------------------------------- database
 function H.save(row)
-    MySQL.update([[INSERT INTO rsg_housing_homes (id, tenancy, citizenid, name, kind, price, rent, due, missed, listed, loan, total, debt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    MySQL.update([[INSERT INTO rsg_housing_homes (id, tenancy, citizenid, name, kind, price, rent, due, missed, listed, loan, total, debt, look) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON DUPLICATE KEY UPDATE tenancy = VALUES(tenancy), citizenid = VALUES(citizenid), name = VALUES(name), kind = VALUES(kind), price = VALUES(price),
         rent = VALUES(rent), due = VALUES(due), missed = VALUES(missed), listed = VALUES(listed),
-        loan = VALUES(loan), total = VALUES(total), debt = VALUES(debt)]],
-        { row.id, row.tenancy, row.cid, row.name, row.kind, row.price, row.rent, row.due, row.missed, row.listed, row.loan, row.total, row.debt })
+        loan = VALUES(loan), total = VALUES(total), debt = VALUES(debt), look = VALUES(look)]],
+        { row.id, row.tenancy, row.cid, row.name, row.kind, row.price, row.rent, row.due, row.missed, row.listed, row.loan, row.total, row.debt, row.look and json.encode(row.look) or '' })
 end
 
 local function load()
@@ -109,6 +109,10 @@ local function load()
                 MySQL.query.await(('ALTER TABLE rsg_housing_homes ADD COLUMN %s INT UNSIGNED NOT NULL DEFAULT 0'):format(column))
             end
         end
+        -- tables from before 1.3.0
+        if tonumber(MySQL.scalar.await("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'rsg_housing_homes' AND COLUMN_NAME = 'look'")) == 0 then
+            MySQL.query.await("ALTER TABLE rsg_housing_homes ADD COLUMN look VARCHAR(200) NOT NULL DEFAULT ''")
+        end
     end
     for id in pairs(Config.Homes) do H.homes[id] = { id = id, tenancy = 1, cid = '', name = '', kind = '', price = 0, rent = 0, due = 0, missed = 0, listed = 0, loan = 0, total = 0, debt = 0, keys = {} } end
     for _, r in ipairs(MySQL.query.await('SELECT * FROM rsg_housing_homes') or {}) do
@@ -116,6 +120,8 @@ local function load()
         if row then
             row.tenancy, row.cid, row.name, row.kind, row.price, row.rent = r.tenancy, r.citizenid, r.name, r.kind, r.price, r.rent
             row.due, row.missed, row.listed, row.loan, row.total, row.debt = r.due, r.missed, r.listed, r.loan, r.total, r.debt
+            local ok, look = pcall(json.decode, r.look or '')
+            row.look = ok and type(look) == 'table' and look or nil -- how a mansion is decorated
         end
     end
     for _, r in ipairs(MySQL.query.await('SELECT * FROM rsg_housing_keys') or {}) do

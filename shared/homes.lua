@@ -67,6 +67,10 @@ Config.Buildings = {
     [65] = { name = '2874 Hillcrest Avenue', door = vector4(-853.81, 694.60, 148.80, 147.60), garage = vector4(-861.74, 695.09, 148.56, 147.60), sign = vector4(-849.84, 702.65, 147.32, 10.44), board = 'prop_forsale_dyn_01' },
     [66] = { name = '2113 Mad Wayne Thunder Drive', door = vector4(-1295.05, 454.02, 97.64, 175.44), garage = vector4(-1300.51, 454.02, 97.22, 169.77), sign = vector4(-1301.63, 454.43, 96.20, 335.88), board = 'prop_forsale_dyn_01' },
     [67] = { name = '2045 North Conker Avenue', door = vector4(372.74, 427.03, 145.75, 160.52), garage = vector4(387.29, 428.18, 143.63, 160.52), sign = vector4(369.95, 432.31, 143.26, 353.16), board = 'prop_forsale_dyn_01' },
+    -- Mansions: the door is the gate of the estate, the garage a place on the road outside it. floor: the board is put on the ground.
+    [71] = { name = 'The Tongva Estate', door = vector4(-2552.22, 1913.89, 169.09, 276.28), garage = vector4(-2550.13, 1897.21, 167.54, 178.50), sign = vector4(-2552.50, 1919.50, 168.20, 276.00), board = 'prop_forsale_dyn_01', floor = true },
+    [72] = { name = 'Richman Villa', door = vector4(-1695.18, 490.52, 129.08, 50.89), garage = vector4(-1707.07, 498.59, 128.85, 106.52), sign = vector4(-1697.80, 486.60, 128.30, 51.00), board = 'prop_forsale_dyn_01', floor = true },
+    [73] = { name = 'The Vinewood Residence', door = vector4(540.63, 780.15, 202.26, 339.61), garage = vector4(556.31, 790.80, 201.10, 324.22), sign = vector4(535.80, 782.00, 201.50, 340.00), board = 'prop_forsale_dyn_01', floor = true },
 }
 
 -- class: a line of Config.Classes. factor: multiplies the class price and rent (1 when left out).
@@ -129,4 +133,7 @@ Config.Homes = {
     [83] = { building = 1, unit = 'Penthouse Suite 1', class = 'penthouse', interior = 'penthouse1' },
     [84] = { building = 1, unit = 'Penthouse Suite 2', class = 'penthouse', interior = 'penthouse2' },
     [85] = { building = 1, unit = 'Penthouse Suite 3', class = 'penthouse', interior = 'penthouse3' },
+    [86] = { building = 71, unit = '', class = 'mansion', interior = 'tongva' },
+    [87] = { building = 72, unit = '', class = 'mansion', interior = 'richman', factor = 1.15 },
+    [88] = { building = 73, unit = '', class = 'mansion', interior = 'vinewood', factor = 1.3 },
 }

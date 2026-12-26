@@ -3,14 +3,14 @@ local zones, last, bellAt = {}, nil, nil
 
 local function spots(id) return Config.Interiors[Config.Homes[id].interior] end
 
-local function fade(out)
+function H.fade(out)
     if out then DoScreenFadeOut(400) else DoScreenFadeIn(600) end
     local limit = GetGameTimer() + 1500
     while not (out and IsScreenFadedOut() or not out and IsScreenFadedIn()) and GetGameTimer() < limit do Wait(0) end
 end
 
--- Moves the player and waits until the floor is there, so nobody falls through the map.
-local function place(to)
+-- Moves the player and waits until the floor is there, so nobody falls through the map. outside: puts them on the ground there.
+function H.place(to, outside)
     local ped = PlayerPedId()
     FreezeEntityPosition(ped, true)
     RequestCollisionAtCoord(to.x, to.y, to.z)
@@ -25,6 +25,10 @@ local function place(to)
         Wait(50)
     end
     if interior ~= 0 then UnpinInterior(interior) end
+    if outside then
+        local found, z = GetGroundZFor_3dCoord(to.x, to.y, to.z + 1.5, false)
+        if found and math.abs(z + 1.0 - to.z) < 3.0 then SetEntityCoordsNoOffset(ped, to.x, to.y, z + 1.0, false, false, false) end
+    end
     Wait(200)
     FreezeEntityPosition(ped, false)
 end
@@ -49,6 +53,7 @@ local function registerTarget()
         { name = 'housing_leave', label = L('target_leave'), icon = 'fa-solid fa-door-open', distance = 3.0, onSelect = out },
         { name = 'housing_admit', label = L('target_admit'), icon = 'fa-solid fa-bell', distance = 3.0, canInteract = bell, onSelect = letIn },
     })
+    if s.mansion then H.mansionZones(zone) end
     if not H.inside.access then return end
     zone('storage', s.storage, { { name = 'housing_storage', label = L('target_storage'), icon = 'fa-solid fa-box-open', distance = 3.0, onSelect = openStorage } })
     zone('wardrobe', s.wardrobe, { { name = 'housing_wardrobe', label = L('target_wardrobe'), icon = 'fa-solid fa-shirt', distance = 3.0, onSelect = openWardrobe } })
@@ -65,22 +70,25 @@ local function prompt(at, key, action, size)
     end
 end
 
-RegisterNetEvent('rsg-housing:client:enter', function(id, access, minutes)
+RegisterNetEvent('rsg-housing:client:enter', function(id, access, minutes, look)
     H.closePage()
     H.moving = true
     H.inside, bellAt = { home = id, access = access }, nil
     last = id
-    fade(true)
-    place(spots(id).door)
+    H.fade(true)
+    if spots(id).mansion then H.dress(spots(id).mansion, look) end
+    H.place(spots(id).door, spots(id).mansion ~= nil)
     H.moving = false
     if not H.inside then return end -- sent out again meanwhile
+    if spots(id).mansion then H.openMansion(id, look) end
     registerTarget()
-    fade(false)
+    H.fade(false)
     H.notify(access and 'welcome' or 'visiting', 'info', access and H.label(id) or minutes or 0)
     while H.inside and H.inside.home == id do
         local s, access_ = spots(id), H.inside.access
         local done = prompt(s.door, bell() and 'prompt_leave_bell' or 'prompt_leave', out)
         if done and bell() and IsControlJustPressed(0, 47) then CreateThread(letIn) end -- 47: G
+        if s.mansion then H.mansionPrompts(prompt) end
         if access_ then
             if s.storage == s.wardrobe then -- one place for both: E and G
                 if prompt(s.storage, 'prompt_both', openStorage) and IsControlJustPressed(0, 47) then CreateThread(openWardrobe) end
@@ -107,16 +115,17 @@ end)
 local function reset()
     H.inside, bellAt = nil, nil
     removeZones()
+    H.closeMansion()
 end
 
 RegisterNetEvent('rsg-housing:client:leave', function(id)
     reset()
     H.closePage()
     H.moving = true
-    fade(true)
-    place(H.doorOf(id))
+    H.fade(true)
+    H.place(H.doorOf(id))
     H.moving = false
-    fade(false)
+    H.fade(false)
 end)
 RegisterNetEvent('rsg-housing:client:gone', reset) -- somewhere else already
 
@@ -127,6 +136,7 @@ exports('GetHome', function() return H.inside and H.inside.home or nil end)
 AddEventHandler('onResourceStop', function(res)
     if res ~= GetCurrentResourceName() then return end
     removeZones()
+    H.closeMansion()
     if H.inside or H.moving then
         local d, ped = H.doorOf(last), PlayerPedId()
         SetEntityCoordsNoOffset(ped, d.x, d.y, d.z, false, false, false)

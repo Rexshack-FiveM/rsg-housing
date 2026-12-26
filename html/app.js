@@ -1,6 +1,6 @@
 // The housing page. It only shows what the server sends and asks for changes.
 const app = document.getElementById('app')
-const S = { labels: {}, lang: 'en', data: null, view: 'homes', building: null, title: '', filter: 'all', blips: false, inside: false, pos: { x: 0, y: 0 }, people: null, confirm: null, plan: null, asked: {}, busy: false }
+const S = { labels: {}, lang: 'en', data: null, view: 'homes', building: null, title: '', filter: 'all', blips: false, inside: false, pos: { x: 0, y: 0 }, people: null, confirm: null, plan: null, decorate: null, asked: {}, busy: false }
 
 function h(tag, props, ...kids) {
   const el = document.createElement(tag)
@@ -116,13 +116,19 @@ function doorPage(d) {
   return [h('p', { class: 'help' }, t(d.agents > 0 ? 'ui_door_agent' : 'ui_door_help')), here.map((o) => homeCard(o, true))]
 }
 
-const FILTERS = ['all', 'small', 'medium', 'luxury', 'house', 'penthouse']
+const FILTERS = ['all', 'small', 'medium', 'luxury', 'house', 'penthouse', 'mansion']
 function homesPage(d) {
   const rows = list(d.homes).filter((o) => o.price && (S.filter === 'all' || o.class === S.filter)).sort((a, b) => a.price - b.price || gap(a) - gap(b))
   return [h('p', { class: 'help' }, t('ui_homes_help', d.maxHomes)),
     h('div', { class: 'filters' }, FILTERS.map((f) => h('button', { class: 'btn', 'aria-pressed': String(S.filter === f), onclick: () => { S.filter = f; draw() } }, t(f === 'all' ? 'ui_all' : 'class_' + f))),
       h('button', { class: 'btn', 'aria-pressed': String(S.blips), onclick: () => { S.blips = !S.blips; post('blips', { on: S.blips }); draw() } }, t('ui_blips'))),
     rows.length ? rows.map((o) => homeCard(o, false)) : h('p', { class: 'help' }, t('ui_none'))]
+}
+
+// What a mansion looks like. Every choice is saved and shown at once.
+function lookBox(m, d) {
+  return h('div', { class: 'people' }, h('small', {}, t('ui_decorate_help')), list(d.looks).map((g) => h('div', { class: 'look' }, h('b', {}, t('look_' + g.name)),
+    h('div', { class: 'filters' }, list(g.options).map((o) => h('button', { class: 'btn', disabled: S.busy, 'aria-pressed': String(m.look[g.name] === o), onclick: () => act('decorate', { id: m.id, group: g.name, value: o }) }, t(`look_${g.name}_${o}`)))))))
 }
 
 async function findPeople(id) {
@@ -149,7 +155,9 @@ function mineCard(m, d) {
         : m.listed > 0 ? [h('span', { class: 'chip' }, t('ui_offered', money(m.listed))), button('', t('ui_unlist'), () => act('list', { id: m.id, price: 0 }))]
           : [input, button('', t('ui_list'), () => act('list', { id: m.id, price: Number(String(S.asked[m.id] || '').replace(/\D/g, '')) }))],
       owes ? [button('', t('ui_pay'), () => act('payRent', { id: m.id })), sure('off' + m.id, '', t('ui_payoff', money(m.settle)), t('ui_buy_sure', money(m.settle)), () => act('settle', { id: m.id, price: m.settle }))] : null,
+      m.look ? h('button', { class: 'btn', disabled: S.busy, 'aria-expanded': String(S.decorate === m.id), onclick: () => { S.decorate = S.decorate === m.id ? null : m.id; draw() } }, t('ui_decorate')) : null,
       rented || !m.sell ? null : sure('sell' + m.id, '', t('ui_sell', money(m.sell)), t('ui_sell_sure', money(m.sell)), () => act('sell', { id: m.id, price: m.sell }))),
+    m.look && S.decorate === m.id ? lookBox(m, d) : null,
     h('div', { class: 'people' }, h('small', {}, t('ui_keys', keys.length, d.maxKeys)),
       keys.map((k) => h('div', { class: 'person' }, h('span', {}, k.name), button('', t('ui_take_key'), () => act('takeKey', { id: m.id, cid: k.cid })))),
       S.people?.id === m.id ? (S.people.rows.length ? S.people.rows.map((p) => h('div', { class: 'person' }, h('span', {}, p.name), button('go', t('ui_give'), () => act('giveKey', { id: m.id, target: p.id })))) : h('small', {}, t('ui_nobody')))
@@ -194,7 +202,7 @@ function draw() {
 window.addEventListener('message', ({ data }) => {
   if (data.action === 'close') app.hidden = true
   if (data.action === 'open') {
-    Object.assign(S, { labels: data.labels, lang: data.lang, data: data.data, view: data.view, building: data.building ?? null, title: data.title || '', blips: data.blips, inside: data.inside, pos: data.pos, people: null, confirm: null, plan: null, busy: false })
+    Object.assign(S, { labels: data.labels, lang: data.lang, data: data.data, view: data.view, building: data.building ?? null, title: data.title || '', blips: data.blips, inside: data.inside, pos: data.pos, people: null, confirm: null, plan: null, decorate: null, busy: false })
     draw()
     app.querySelector('.view').scrollTop = 0
     app.hidden = false

@@ -23,6 +23,7 @@ Config.Classes = {
     luxury    = { price = 220000, rent = 5500,  garage = 10, slots = 60, weight = 250000 },
     house     = { price = 350000, rent = 8750,  garage = 10, slots = 70, weight = 350000 },
     penthouse = { price = 500000, rent = 12500, garage = 10, slots = 80, weight = 500000 },
+    mansion   = { price = 1500000, rent = 37500, garage = 20, slots = 120, weight = 1000000 }, -- see shared/mansions.lua
 }
 Config.PayFrom = { 'bank', 'cash' } -- the first one that covers the whole price
 Config.SellBack = 70          -- percent the agency pays for a home (of the price paid or today's price, the lower one)

@@ -19,11 +19,30 @@ Classes (`Config.Classes`), before the multipliers and tax of rsg-economy:
 | luxury | 22 | $220,000 | $5,500 | 10 | 250 kg |
 | house | 10 | $350,000 | $8,750 | 10 | 350 kg |
 | penthouse | 3 | $500,000 | $12,500 | 10 | 500 kg |
+| mansion | 3 | $1,500,000 | $37,500 | 20 | 1,000 kg |
 
-`factor` changes the price and rent of one home: Eclipse Towers apartments cost more, homes in Paleto Bay, Sandy Shores and Grapeseed less.
+`factor` changes the price and rent of one home: Eclipse Towers apartments cost more, homes in Paleto Bay, Sandy Shores and Grapeseed less. The mansions: Tongva 1, Richman 1.15, Vinewood 1.3.
 
 ## Privacy
 Everybody in a home is in routing bucket `30000 + home number`. The server moves players there and back; voice, storage and other players follow the bucket. Before going in, the character is saved, so a player who disconnects inside comes back at the door. A watchdog puts the bucket right when a player leaves in another way (hospital, staff teleport).
+
+## Mansions
+The three estates of A Safehouse in the Hills (`shared/mansions.lua`). They are bought, rented, mortgaged, offered and shown by estate agents like every other home. Nothing in them costs extra.
+
+- **The gate** is the door of the home. It is always locked; whoever goes in stands behind it in the private world of the home, with the house, the grounds and the pool. Getting out: the gate, `/leavehome`, or further than `Config.Mansion.Radius` metres from the house.
+- **Garage**: parking and taking out is on the road by the gate. The parked cars (up to 20) are shown in the garage below the house, with their paint and parts from rsg-customs 1.1.0. They are only for looking at.
+- **Lift**: living floor, bedrooms, club and garage, vault and lower garage. Without rsg-target: E goes down, G goes up.
+- **Vault**: the storage. **Main bedroom**: the wardrobe.
+- **Bars**: a free drink (`DrinkThirst`) every `DrinkSeconds`, not in an empty home.
+- **Gym** (bench press, barbell, push-ups, sit-ups, chin-ups) on the terrace and four **yoga** mats on the roof terrace. Other people see it. It has no effect on the character.
+- **Decorating**: `/homes` > My homes > Decorate, for the owner or tenant. Style, wallpaper, colour, season and pet are saved in the column `look`. Everybody inside sees a change at once. The next owner starts with the first options.
+- **Pet**: a cat or one of six dogs lies in one of two places and can be stroked. It only exists in the games of the people inside.
+
+The positions in the house are written once, as a distance from the middle of the house, because the three houses have the same plan.
+
+**Not a bug:** outside the private world the estate is empty and its doors can be open. Somebody who climbs the wall finds an empty house in which nothing works.
+
+**Left out:** the assistant and the mansion missions, the self-driving limo, the workshop and podium in the garage, the armoury, the arcade machines and the cinema.
 
 ## Buying, renting and selling
 - The price on the page is sent back with the request. When it went up in the meantime, nothing is bought.
@@ -69,7 +88,7 @@ Client: `Open('homes' | 'mine')`, `GetHome()`.
 Server event: `rsg-housing:server:left (src, home)`.
 
 ## Tables
-1.1.0 adds the columns `loan`, `total` and `debt` to `rsg_housing_homes`; an existing table gets them on start.
+1.1.0 adds the columns `loan`, `total` and `debt` to `rsg_housing_homes`, 1.3.0 the column `look`; an existing table gets them on start.
 
 `rsg_housing_homes`, `rsg_housing_keys`, `rsg_housing_cars`, `rsg_housing_storage` (belongings of homes that were left), `rsg_housing_payouts` (money for sellers who were offline). The items are in `rsg_stashes` of rsg-inventory, as `home:<number>:<tenancy>`.
 
@@ -82,6 +101,13 @@ The server checks the distance to the door or garage, the owner, keys, prices an
 ## Check in game
 Door, garage and board positions, the wardrobe and storage points, and that every interior is loaded.
 
+Mansions, all of it from the game's scripts and not seen in the game:
+- Estimates: the vault and wardrobe points, the for-sale boards, which way you look at the lift.
+- That the gates stay closed, and that you stand behind the gate and not in it.
+- The lift: all four floors, and that the doors of the rooms open by themselves.
+- That style, wallpaper, colour and season change, and which of them have no effect in which style.
+- The barbells in your hands, the pet on the floor and not in it, and the cars on their places.
+
 ## Discord log
 Channel `housing`: `set rsg_webhook_housing "..."`. Switches: `Config.LogSales`, `Config.LogRent`, `Config.LogKeys`, `Config.LogAlert`.
 
@@ -93,6 +119,9 @@ The mortgage of a seller that is paid off by a sale to another player, and what 
 
 ## 1.2.0: separate garages
 A car parked at a home can no longer be collected at the dealership, only at that home. When the home or the key is gone, its cars go to the dealership. The phone shows the home a car is at (export `GetPlace`). Needs rsg-dealership 1.12.0: update both together.
+
+## 1.3.0: mansions
+See **Mansions** above. Sales are logged like every other sale; from `Config.LogAlert` they ping the role, so every mansion does. Decorating is not logged.
 
 ## Support
 - https://buymeacoffee.com/rexshack

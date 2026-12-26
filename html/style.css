@@ -43,6 +43,9 @@ small { display: block; margin-top: 3px; color: var(--muted); font-size: 13px; f
 .btn.stop { background: #b84800; font-weight: 600; }
 .btn.stop:hover:not(:disabled) { background: #a64100; }
 .people { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.look { margin-top: 10px; }
+.look b { display: block; margin-bottom: 6px; font-size: 13px; }
+.look .filters { margin-bottom: 0; }
 .plan { margin: 11px 0 0; }
 .person { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
 .person span { flex: 1; }
